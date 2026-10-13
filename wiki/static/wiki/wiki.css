@@ -542,8 +542,8 @@ article {
         margin-block: 0.5em;
         padding-left: 2em;
 
-        & > .checklist-toolbar {
-            margin-left: -2em;
+        & > .todo-toolbar {
+            margin-left: -1.1em;
         }
 
         li:not(:last-child) {
@@ -708,6 +708,16 @@ article {
 
     *:has(> sup[id^="fnref:"]:target) {
         animation: both highlight 1s 3s;
+    }
+}
+
+.todo-toolbar {
+    display: flex;
+    align-items: center;
+    gap: .5em;
+
+    button {
+        font-size: 85%;
     }
 }
 

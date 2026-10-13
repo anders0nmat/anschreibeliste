@@ -14,11 +14,24 @@ document.querySelectorAll<HTMLInputElement>('.task-list-item > input[type="check
                 "X-CSRFToken": csrf_token,
             }
         })
+
+        updateTodoToolbar(e.closest('.task-list:has(.todo-toolbar)'))
     })
 })
 
-const checklist_toolbar = document.querySelector<HTMLTemplateElement>('#clear-checklist')!.content.firstElementChild!
-document.querySelectorAll<HTMLElement>('.task-list').forEach(e => {
+function updateTodoToolbar(el: HTMLElement | null) {
+    const bar = el?.querySelector<HTMLElement>('.todo-toolbar')
+    if (!el || !bar) { return }
+    let [selected, total] = Array.from(el.querySelectorAll<HTMLInputElement>('.task-list-item > input[type="checkbox"]:first-child')).reduce(([selected, total], e) => {
+        return [selected + (e.checked ? 1 : 0), total + 1]
+    }, [0, 0])
+
+    bar.querySelector<HTMLElement>('.todo-done')!.textContent = selected.toString()
+    bar.querySelector<HTMLElement>('.todo-total')!.textContent = total.toString()    
+}
+
+const checklist_toolbar = document.querySelector<HTMLTemplateElement>('#todo-toolbar')!.content.firstElementChild!
+document.querySelectorAll<HTMLElement>('.task-list:not(.task-list .task-list').forEach(e => {
     const bar = checklist_toolbar.cloneNode(true) as HTMLElement
     bar.querySelector<HTMLButtonElement>('button')!.addEventListener('click', _ => {
         const linenos: string[] = []
@@ -38,6 +51,10 @@ document.querySelectorAll<HTMLElement>('.task-list').forEach(e => {
                 "X-CSRFToken": csrf_token,
             }
         })
+
+        updateTodoToolbar(e)
     })
+
     e.insertAdjacentElement("afterbegin", bar)
+    updateTodoToolbar(e)
 })

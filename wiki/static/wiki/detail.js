@@ -14,12 +14,24 @@ document.querySelectorAll('.task-list-item > input[type="checkbox"][data-line]')
                 "X-CSRFToken": csrf_token,
             }
         });
+        updateTodoToolbar(e.closest('.task-list:has(.todo-toolbar)'));
     });
 });
-const checklist_clear = document.querySelector('#clear-checklist').content.firstElementChild;
-document.querySelectorAll('.task-list').forEach(e => {
-    const btn = checklist_clear.cloneNode(true);
-    btn.addEventListener('click', _ => {
+function updateTodoToolbar(el) {
+    const bar = el?.querySelector('.todo-toolbar');
+    if (!el || !bar) {
+        return;
+    }
+    let [selected, total] = Array.from(el.querySelectorAll('.task-list-item > input[type="checkbox"]:first-child')).reduce(([selected, total], e) => {
+        return [selected + (e.checked ? 1 : 0), total + 1];
+    }, [0, 0]);
+    bar.querySelector('.todo-done').textContent = selected.toString();
+    bar.querySelector('.todo-total').textContent = total.toString();
+}
+const checklist_toolbar = document.querySelector('#todo-toolbar').content.firstElementChild;
+document.querySelectorAll('.task-list:not(.task-list .task-list').forEach(e => {
+    const bar = checklist_toolbar.cloneNode(true);
+    bar.querySelector('button').addEventListener('click', _ => {
         const linenos = [];
         e.querySelectorAll('input[type="checkbox"]:not([disabled])').forEach(cb => {
             cb.checked = false;
@@ -36,6 +48,8 @@ document.querySelectorAll('.task-list').forEach(e => {
                 "X-CSRFToken": csrf_token,
             }
         });
+        updateTodoToolbar(e);
     });
-    e.insertAdjacentElement("afterbegin", btn);
+    e.insertAdjacentElement("afterbegin", bar);
+    updateTodoToolbar(e);
 });

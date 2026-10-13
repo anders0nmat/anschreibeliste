@@ -49,8 +49,11 @@
 {% block article %}
 {% if article %}
     <article id="top">
-        <template id="clear-checklist">
-            <div class="checklist-toolbar">
+        <template id="todo-toolbar">
+            <div class="todo-toolbar">
+                <div class="todo-stats">
+                    <span class="todo-done"></span> / <span class="todo-total"></span>
+                </div>
                 <button type="button" class="button slim">
                     <span>{% trans "Clear checklist" %}</span>
                 </button>
