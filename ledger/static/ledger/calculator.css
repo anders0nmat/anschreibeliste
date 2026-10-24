@@ -87,6 +87,7 @@
 
 .calculator-product {
     cursor: pointer;
+    color: currentColor;
 }
 
 .calculator-summary {

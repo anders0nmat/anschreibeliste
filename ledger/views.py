@@ -389,23 +389,43 @@ def custom_transaction(request: HttpRequest, action: Literal['deposit', 'withdra
     else:
         form = TransactionForm(request.POST)
     if form.is_valid():
-        try:
-            transaction = custom_transaction_api(
-                account=form.cleaned_data['account'],
-                action=action,
-                amount=form.cleaned_data['amount'],
-                issuer=request.user,
-                reason=form.cleaned_data['reason'],
-                extra_data={'idempotency_key': request.idempotency_key}
-            )
-            if is_json:
-                return JsonResponse({"transaction_id": transaction.pk})
-            else:
-                return HttpResponseRedirect(reverse('ledger:account_detail', kwargs={"pk": transaction.account.pk}))
-        except PermissionDenied:
-            form.add_error(None, ValidationError(_('Not authorized to perform this transaction for this account'), code='user_permission'))        
-        except Account.NotEnoughFunds:
-            form.add_error(None, ValidationError(_('The account has not enough money'), code='out_of_money'))
+        if action != "withdraw" and form.cleaned_data['receiver']:
+            form.add_error(None, _('Cannot specify receiver in deposit transaction'))
+        else:
+            try:
+                receiver: Account | None = form.cleaned_data['receiver']
+
+                extra = {}
+                if receiver:
+                    extra = {
+                        'receiver': receiver.pk
+                    }
+                transaction = custom_transaction_api(
+                    account=form.cleaned_data['account'],
+                    action=action,
+                    amount=form.cleaned_data['amount'],
+                    issuer=request.user,
+                    reason=form.cleaned_data['reason'],
+                    extra=extra,
+                    extra_data={'idempotency_key': request.idempotency_key}
+                )
+                if receiver:
+                    custom_transaction_api(
+                        account=receiver,
+                        action='deposit',
+                        amount=form.cleaned_data['amount'],
+                        issuer=request.user,
+                        reason=form.cleaned_data['reason'],
+                        extra={'sender': form.cleaned_data['account'].pk},
+                    )
+                if is_json:
+                    return JsonResponse({"transaction_id": transaction.pk})
+                else:
+                    return HttpResponseRedirect(reverse('ledger:account_detail', kwargs={"pk": transaction.account.pk}))
+            except PermissionDenied:
+                form.add_error(None, ValidationError(_('Not authorized to perform this transaction for this account'), code='user_permission'))        
+            except Account.NotEnoughFunds:
+                form.add_error(None, ValidationError(_('The account has not enough money'), code='out_of_money'))
     if is_json:
         return JsonResponse(form.errors.as_json(), safe=False, status=HTTPStatus.BAD_REQUEST)
     else:

@@ -9,6 +9,7 @@ from itertools import groupby
 
 from .models import Account, Product, Transaction
 from .formfield import FixedPrecisionField, DecimalInput, NativeDateInput
+from blackbook.forms import GroupedModelChoiceField as GroupedModelSignleChoice
 
 class GroupedModelChoiceIterator(ModelChoiceField.iterator):
     def __iter__(self) -> Iterator[Tuple[int | str, str]]:
@@ -85,6 +86,7 @@ class TransactionForm(Form):
     account = ModelChoiceField(Account.objects.filter(active=True), label=_('Account'), widget=HiddenInput)
     amount = FixedPrecisionField(label=_('Amount'), decimal_places=2, min_value=1)
     reason = CharField(label=_('Reason'), required=False)
+    receiver = GroupedModelSignleChoice(Account.objects.filter(active=True), label=_('Receiver'), required=False, group_by_field='group', group_label=lambda e: e and e.name, empty_label=pgettext_lazy("no transaction receiver", '(None)'))
     
 class ProductTransactionForm(Form):
     account = ModelChoiceField(Account.objects.filter(active=True))

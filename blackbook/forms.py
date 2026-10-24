@@ -23,11 +23,15 @@ class GroupedModelChoiceIterator(ModelChoiceField.iterator):
             self.queryset.all(),
             key=lambda row: getattr(row, self.field.group_by_field)
         ):
-            if group is not None:
+            group_label = self.field.group_label(group)
+            if group_label is not None:
                 yield (
                     self.field.group_label(group),
                     [self.choice(ch) for ch in choices]
                 )
+            else:
+                yield ("", [self.choice(ch) for ch in choices])
+
 
 class GroupedModelChoiceField(ModelChoiceField):
     iterator = GroupedModelChoiceIterator
@@ -71,7 +75,7 @@ class RecipeForm(ModelForm):
            'tags': TagSelectMultiple(attrs={'class': 'hstack'}, label_attrs=get_tag_color),
         }
     
-    product = GroupedModelChoiceField(Product.objects.filter(category=Product.ProductCategory.ARTICLE).prefetch_related('group'), group_by_field='group', group_label=lambda group: group.name, label=_('product'), required=False, help_text=_("Used to display pricing"))
+    product = GroupedModelChoiceField(Product.objects.filter(category=Product.ProductCategory.ARTICLE).prefetch_related('group'), group_by_field='group', group_label=lambda group: group and group.name, label=_('product'), required=False, help_text=_("Used to display pricing"))
 
 RecipeForm.base_fields['name'].widget.attrs['placeholder'] = ' '
 RecipeForm.base_fields['description'].widget.attrs['placeholder'] = ' '

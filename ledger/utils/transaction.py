@@ -53,7 +53,7 @@ def order_product(account: Account, product: Product, issuer: UserModel, amount=
         **extra_data
     )
 
-def custom_transaction(account: Account, amount: int, action: Literal['deposit', 'withdraw'], issuer: UserModel, reason="", extra_data={}) -> Transaction:
+def custom_transaction(account: Account, amount: int, action: Literal['deposit', 'withdraw'], issuer: UserModel, reason="", extra={}, extra_data={}) -> Transaction:
     if not isinstance(account, Account):
         raise TypeError(f'expected `account` to be Account, is {type(account)}')
     if action not in ('deposit', 'withdraw'):
@@ -90,6 +90,7 @@ def custom_transaction(account: Account, amount: int, action: Literal['deposit',
         reason=reason,
         issuer=issuer,
         type=Transaction.TransactionType.DEPOSIT if action == 'deposit' else Transaction.TransactionType.WITHDRAW,
+        extra=extra,
         **extra_data
     )
     

@@ -84,7 +84,7 @@ class Account(models.Model):
     balances: models.QuerySet["AccountBalance"]
 
     class Meta:
-        ordering = ['group', 'display_name']
+        ordering = [models.F('group__order').asc(nulls_first=True), 'display_name']
         permissions = [
             ('add_permanent_account', 'Can add permanent accounts'),
             ('change_permanent_account', 'Can change permanent accounts'),

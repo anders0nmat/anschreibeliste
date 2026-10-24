@@ -97,6 +97,11 @@
 		<form action="{% url 'ledger:transaction_withdraw' %}" method="post" id="withdraw-transaction" class="pretty-form vstack gap-m">
 			{% csrf_token %}
 			{% idempotency_key %}
+
+            <div>
+                {{ withdraw_form.receiver.as_field_group }}
+            </div>
+
 			<div>
 				{{ withdraw_form.amount.as_field_group }}
 			</div>

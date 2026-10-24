@@ -61,7 +61,7 @@ interface ProductRequest {
 type TransactionRequest = TransactionAmountRequest | TransactionProductRequest
 
 function getRadioGroup(formElements: HTMLFormControlsCollection, name: string): { elements: HTMLInputElement[], readonly value: string; } {
-	const elements: RadioNodeList | HTMLInputElement | null = formElements[name]
+	const elements = formElements.namedItem(name)
 
 	if (elements instanceof RadioNodeList) {
 		return {
@@ -113,7 +113,7 @@ class Status extends HTMLWrapper {
 
 	success() {
 		this.element.dataset.status = "success"
-		setTimeout(_ => this.element.remove(), SUBMIT_OVERLAY_DURATION)
+		setTimeout(() => this.element.remove(), SUBMIT_OVERLAY_DURATION)
 	}
 }
 
@@ -143,7 +143,7 @@ export class Transaction extends HTMLWrapper {
 			this.ping_nonce = Date.now().valueOf()
 			fetch(this.api.ping + `?nonce=${this.ping_nonce}`)
 
-			setTimeout(_ => {
+			setTimeout(() => {
 				if (this.ping_nonce !== undefined) {
 					console.log("Transaction eventsource ping failed, reconnecting...")
 					this.reconnect()
@@ -388,7 +388,7 @@ export class Transaction extends HTMLWrapper {
 
 			set() {
 				timeout!.clear()
-				timeout!.handler = setTimeout(_ => form_element.reset(), timeout_duration)
+				timeout!.handler = setTimeout(() => form_element.reset(), timeout_duration)
 				form_element.classList.add('timeout')
 			},
 			clear() {
@@ -405,11 +405,11 @@ export class Transaction extends HTMLWrapper {
 
 		const account_radios = getRadioGroup(form_element.elements, 'account')
 		const product_radios = getRadioGroup(form_element.elements, 'product')
-		const amount_input = form_element.elements['amount'] as HTMLInputElement
-		const invert_input = form_element.elements['invert_member'] as HTMLInputElement
+		const amount_input = form_element.elements.namedItem('amount') as HTMLInputElement
+		const invert_input = form_element.elements.namedItem('invert_member') as HTMLInputElement
 
-		const selected_account = form_element.elements['selected_account'] as HTMLOutputElement
-		const selected_product = form_element.elements['selected_product'] as HTMLOutputElement
+		const selected_account = form_element.elements.namedItem('selected_account') as HTMLOutputElement
+		const selected_product = form_element.elements.namedItem('selected_product') as HTMLOutputElement
 
 		const submit_button = form_element.querySelector('button[type="submit"]') as HTMLButtonElement
 		submit_button.classList.add('css-hidden');

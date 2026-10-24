@@ -1,7 +1,7 @@
 .pretty-form div:has(> :is(.input, input[type="text"], input[type="password"], select, textarea)) {
     position: relative;
 
-    & > :is(input, select, textarea) {
+    &:not(.tag) > :is(input, select, textarea) {
         padding: 1.25em .75em .25em;
 
         &[aria-invalid="true"],

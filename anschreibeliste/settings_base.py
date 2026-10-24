@@ -34,6 +34,8 @@ ALLOWED_HOSTS = [
     'localhost',
 ]
 
+EXTRA_URLPATTERNS = None
+
 
 # Application definition
 

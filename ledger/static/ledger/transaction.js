@@ -1,7 +1,7 @@
 import { _set_money, API, HTMLWrapper } from './base.js';
 const SUBMIT_OVERLAY_DURATION = API.config.submit_overlay;
 function getRadioGroup(formElements, name) {
-    const elements = formElements[name];
+    const elements = formElements.namedItem(name);
     if (elements instanceof RadioNodeList) {
         return {
             elements: Array.from(elements),
@@ -44,7 +44,7 @@ class Status extends HTMLWrapper {
     error() { this.element.dataset.status = "failure"; }
     success() {
         this.element.dataset.status = "success";
-        setTimeout(_ => this.element.remove(), SUBMIT_OVERLAY_DURATION);
+        setTimeout(() => this.element.remove(), SUBMIT_OVERLAY_DURATION);
     }
 }
 export class Transaction extends HTMLWrapper {
@@ -69,7 +69,7 @@ export class Transaction extends HTMLWrapper {
         try {
             this.ping_nonce = Date.now().valueOf();
             fetch(this.api.ping + `?nonce=${this.ping_nonce}`);
-            setTimeout(_ => {
+            setTimeout(() => {
                 if (this.ping_nonce !== undefined) {
                     console.log("Transaction eventsource ping failed, reconnecting...");
                     this.reconnect();
@@ -262,7 +262,7 @@ export class Transaction extends HTMLWrapper {
             handler: undefined,
             set() {
                 timeout.clear();
-                timeout.handler = setTimeout(_ => form_element.reset(), timeout_duration);
+                timeout.handler = setTimeout(() => form_element.reset(), timeout_duration);
                 form_element.classList.add('timeout');
             },
             clear() {
@@ -277,10 +277,10 @@ export class Transaction extends HTMLWrapper {
         }
         const account_radios = getRadioGroup(form_element.elements, 'account');
         const product_radios = getRadioGroup(form_element.elements, 'product');
-        const amount_input = form_element.elements['amount'];
-        const invert_input = form_element.elements['invert_member'];
-        const selected_account = form_element.elements['selected_account'];
-        const selected_product = form_element.elements['selected_product'];
+        const amount_input = form_element.elements.namedItem('amount');
+        const invert_input = form_element.elements.namedItem('invert_member');
+        const selected_account = form_element.elements.namedItem('selected_account');
+        const selected_product = form_element.elements.namedItem('selected_product');
         const submit_button = form_element.querySelector('button[type="submit"]');
         submit_button.classList.add('css-hidden');
         const updateSelection = (selected_account, selected_product) => {

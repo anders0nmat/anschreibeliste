@@ -21,7 +21,6 @@ class InteractiveTasklistTreeprocessor(Treeprocessor):
         return html
 
     def get_checkbox(self, text, append_label=False) -> str | None:
-        print(f"Trying checkbox on {text=}")
         m = self.RE_CHECKBOX.match(text)
         if m is None:
             return None

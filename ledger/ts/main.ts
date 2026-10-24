@@ -139,7 +139,7 @@ const { updateSelection } = Transaction.attachNew({
 	getProduct: id => Product.byId(id),
 	timeout: TRANSACTION_TIMEOUT,
 	onInputChange: e => {
-		const next_slide = {
+		const next_slide: Record<string, string> = {
 			'account': 'products',
 			'product': 'accounts',
 		}
