@@ -91,7 +91,7 @@ class Account(models.Model):
             ('view_inactive_account', 'Can view inactive accounts'),
         ]
         indexes = [
-            models.Index('active', models.F('group').asc(), 'display_name', name='idx_grouped_accounts'),
+            models.Index('active', models.F('group').asc(nulls_first=True), 'display_name', name='idx_grouped_accounts'),
             models.Index('active', name='idx_active_account'),
         ]
         verbose_name = _('account')
@@ -151,6 +151,7 @@ class AccountBalance(models.Model):
 
     class Meta:
         ordering = ['-timestamp']
+        indexes = [models.Index('account', 'timestamp', name='idx_latest_account')]
         verbose_name = _('account balance')
         verbose_name_plural = _('account balances')
 
@@ -172,8 +173,8 @@ class Transaction(models.Model):
 
     revert_threshold = settings.REVERT_THRESHOLD
     timejump_threshold = settings.TIMEJUMP_THRESHOLD
-    recent_objects = TransactionManager()
     objects = TransactionQuerySet.as_manager()
+    recent_objects = TransactionManager()
 
     closing_balance = models.ForeignKey(AccountBalance, verbose_name=_('closing balance'), on_delete=models.SET_NULL, related_name='transactions', null=True, default=None, blank=True)
     account = models.ForeignKey(Account, verbose_name=_('account'), on_delete=models.CASCADE, related_name='transactions')

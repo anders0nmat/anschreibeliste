@@ -317,7 +317,8 @@ textarea.addEventListener('input', (ev) => {
             const startOfLine = textarea.value.lastIndexOf('\n', endOfLine) + 1;
             const lastLine = textarea.value.substring(startOfLine, endOfLine + 1);
             console.log(`Last line is: (${startOfLine}, ${endOfLine}) "${lastLine}"`);
-            const re = /^(?:[ \t]+|[ \t]*-[ \t]|[ \t]*\d+\.[ \t]|(?:[ \t]*>[ \t])+)/;
+            //             >               - []                       1.               SP
+            const re = /^(([ \t]*>[ \t])+|[ \t]*-( \[[ xX]?\])?[ \t]|[ \t]*\d+\.[ \t]|[ \t]+)/;
             const prefix = lastLine.match(re)?.[0];
             if (prefix) {
                 document.execCommand('insertText', false, prefix);

@@ -1,4 +1,7 @@
+from typing import Any, Optional
 from django.contrib import admin
+from django.db.models.query import QuerySet
+from django.http.request import HttpRequest
 from . import models
 from adminsortable2.admin import SortableAdminMixin, SortableTabularInline
 from django.contrib import messages
@@ -68,13 +71,15 @@ class ReadOnlyAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+    
+    def has_change_permission(self, request, obj=None):
+        return False
 
     def has_delete_permission(self, request, obj=None):
         return False
     
 class ReadOnlyTabularInline(admin.TabularInline):
     extra = 0
-    can_delete = False
     editable_fields = []
     readonly_fields = []
     exclude = []
@@ -87,12 +92,20 @@ class ReadOnlyTabularInline(admin.TabularInline):
 
     def has_add_permission(self, request, obj):
         return False
+    
+    def has_change_permission(self, request, obj=None):
+        return False
+    
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 class TransactionListInline(ReadOnlyTabularInline):
     model = models.Transaction
     exclude = ['related_transaction', 'extra', 'account', 'amount']
     readonly_fields = ['custom_amount']
 
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Any]:
+        return super().get_queryset(request).select_related('account', 'issuer')
     
     @admin.display(description=_('Amount'))
     def custom_amount(self, obj: models.Transaction):
@@ -100,18 +113,20 @@ class TransactionListInline(ReadOnlyTabularInline):
 
 @admin.register(models.AccountBalance)
 class AccountBalanceAdmin(ReadOnlyAdmin):
-    readonly_fields = ['custom_closing_balance']
+    readonly_fields = ['custom_closing_balance', 'transaction_count']
     inlines = [TransactionListInline]
     exclude = ['id', 'closing_balance']
 
     class Media:
         css = {'all': ['ledger/admin-accountbalance.css']}
-
     
     @admin.display(description=_('Closing Balance'))
-    def custom_closing_balance(self, obj: models.Account):
+    def custom_closing_balance(self, obj: models.AccountBalance):
         return format_html('{}€', fpint(obj.closing_balance))
 
+    @admin.display(description=_('Transactions'))
+    def transaction_count(self, obj: models.AccountBalance):
+        return obj.transactions.count()
 
 @admin.register(models.Transaction)
 class TransactionAdmin(ReadOnlyAdmin):

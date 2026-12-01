@@ -81,16 +81,16 @@ class InteractiveTasklistTreeprocessor(Treeprocessor):
         return root
 
 class InteractiveTasklistPreprocessor(Preprocessor):
-    RE = re.compile(r'\[[ xX]?\]')
+    RE = re.compile(r' \[[ xX]?\](?= )')
     def run(self, lines: list[str]) -> list[str]:
         for i in range(len(lines)):
-            lines[i] = self.RE.sub(rf'\g<0>{i + 1}!', lines[i])
+            lines[i] = self.RE.sub(rf' \g<0>{i + 1}!', lines[i])
         return lines
 
 class InteractiveTasklistPostprocessor(Postprocessor):
-    RE = re.compile(r'(\[[ xX]?\])\d+!')
+    RE = re.compile(r' (\[[ xX]?\])\d+! ')
     def run(self, text) -> Any:
-        return self.RE.sub(r'\1', text)
+        return self.RE.sub(r' \1 ', text)
 
 class InteractiveTasklist(Extension):
     def __init__(self, *args, **kwargs):
